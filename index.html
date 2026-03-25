@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt System Analysis — Grand Masterplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&subset=vietnamese&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&subset=vietnamese&display=swap');
+:root {
+  --sf: ui-rounded, 'SF Pro Rounded', 'SF Pro Display', system-ui, -apple-system, sans-serif;
+  --heading: 'Barlow Condensed', 'Impact', sans-serif;
+  --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --black: #000000; --white: #ffffff; --slate: #4e4b66;
+  --border: #e0e0e0; --bg-muted: #fafafa; --bg-code: #f5f5f5;
+  --accent: #22c55e;
+  --red: #ef4444; --orange: #f97316; --yellow: #eab308;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--sf); background: var(--white); color: var(--black); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+/* ── Layout ── */
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 240px; background: var(--black); padding: 24px 0; position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; z-index: 10; }
+.main { margin-left: 240px; flex: 1; padding: 50px 73px; max-width: calc(1000px + 240px); }
+
+/* ── Sidebar ── */
+.sidebar-brand { padding: 0 20px 20px; border-bottom: 1px solid #333; margin-bottom: 16px; }
+.sidebar-brand h2 { font-family: var(--heading); font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--white); }
+.sidebar-brand p { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+.nav-group { padding: 0 12px; margin-bottom: 16px; }
+.nav-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.4); padding: 8px 8px 4px; }
+.nav-link { display: block; padding: 8px 12px; font-size: 15px; color: rgba(255,255,255,0.6); text-decoration: none; transition: all 0.15s; border-radius: 0; }
+.nav-link:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+.nav-link.active { background: var(--white); color: var(--black); font-weight: 600; }
+
+/* ── Typography ── */
+h1 { font-family: var(--heading); font-size: 56px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; margin-bottom: 12px; }
+h2 { font-family: var(--heading); font-size: 36px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 3px solid var(--black); }
+h3 { font-size: 22px; font-weight: 700; margin: 32px 0 12px; }
+h4 { font-size: 16px; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: 2px; margin: 24px 0 8px; }
+p { font-size: 20px; margin-bottom: 12px; line-height: 28px; }
+.subtitle { font-size: 20px; color: var(--slate); margin-bottom: 32px; }
+
+/* ── Tag ── */
+.tag { display: inline-block; padding: 6px 20px; font-family: var(--heading); font-size: 22px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.tag-report { background: var(--black); color: var(--white); }
+.tag-date { background: none; border: 2px solid var(--black); color: var(--black); font-size: 16px; padding: 4px 14px; margin-left: 8px; }
+
+/* ── Stats ── */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 3px solid var(--black); margin: 24px 0 40px; }
+.stat { text-align: center; padding: 20px 8px; border-right: 1px solid var(--border); }
+.stat:last-child { border-right: none; }
+.stat-val { font-family: var(--heading); font-size: 36px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 13px; color: var(--slate); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+/* ── Classification ── */
+.classification { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; font-family: var(--heading); font-size: 28px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; border: 3px solid var(--accent); margin-bottom: 40px; }
+.cls-dot { width: 14px; height: 14px; border-radius: 50%; }
+.cls-green { background: var(--accent); }
+.cls-yellow { background: var(--yellow); }
+.cls-red { background: var(--red); }
+
+/* ── Verdict ── */
+.verdict { background: var(--bg-muted); border-left: 4px solid var(--accent); padding: 24px 28px; margin: 16px 0 40px; font-size: 20px; line-height: 1.6; }
+
+/* ── Why ── */
+.why { background: var(--bg-muted); border-left: 4px solid var(--black); padding: 20px 24px; margin: 16px 0; }
+.why-label { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--slate); margin-bottom: 6px; }
+
+/* ── Insight ── */
+.insight { background: var(--bg-muted); border-left: 4px solid var(--black); padding: 20px 24px; margin: 16px 0; font-size: 20px; line-height: 28px; }
+
+/* ── Tables ── */
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
+th { text-align: left; font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 10px 14px; border-bottom: 3px solid var(--black); }
+td { font-size: 18px; padding: 12px 14px; border-bottom: 1px solid var(--border); line-height: 26px; }
+tr:last-child td { border-bottom: none; }
+
+/* ── Gap Card ── */
+.gap-card { border: 2px solid var(--black); margin: 16px 0 28px; overflow: hidden; }
+.gap-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: var(--black); color: var(--white); cursor: pointer; transition: background 0.15s; }
+.gap-header:hover { background: #1a1a1a; }
+.gap-num { font-family: var(--heading); font-size: 28px; font-weight: 700; width: 40px; text-align: center; flex-shrink: 0; }
+.gap-title { font-family: var(--heading); font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; flex: 1; }
+.gap-severity { padding: 3px 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-radius: 0; flex-shrink: 0; }
+.severity-critical { background: var(--red); color: var(--white); }
+.severity-high { background: var(--orange); color: var(--white); }
+.severity-medium { background: var(--yellow); color: var(--black); }
+.gap-chevron { font-size: 20px; transition: transform 0.2s; flex-shrink: 0; }
+.gap-body { padding: 20px 24px; display: none; }
+.gap-body.open { display: block; }
+.gap-header.open .gap-chevron { transform: rotate(180deg); }
+
+/* ── Code ── */
+.code-block { background: var(--black); color: var(--white); padding: 16px 20px; font-family: var(--mono); font-size: 14px; line-height: 1.7; white-space: pre-wrap; margin: 12px 0; overflow-x: auto; }
+.code-inline { background: var(--bg-code); padding: 2px 6px; font-family: var(--mono); font-size: 16px; border: 1px solid var(--border); }
+
+/* ── Scorecard ── */
+.scorecard { border: 3px solid var(--black); padding: 28px; margin: 48px 0; }
+.scorecard-title { font-family: var(--heading); font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; }
+.score-row { display: flex; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.score-row:last-child { border-bottom: none; }
+.score-label { width: 200px; font-size: 16px; font-weight: 600; flex-shrink: 0; }
+.score-track { flex: 1; height: 12px; background: var(--bg-code); border: 1px solid var(--border); }
+.score-fill { height: 100%; transition: width 0.6s ease; }
+.score-val { width: 60px; text-align: right; font-family: var(--mono); font-size: 15px; font-weight: 700; flex-shrink: 0; }
+.score-total { display: flex; gap: 16px; align-items: center; padding: 16px 0; margin-top: 8px; border-top: 3px solid var(--black); }
+.score-total .score-label { font-family: var(--heading); font-size: 22px; text-transform: uppercase; letter-spacing: 2px; }
+.score-total .score-val { font-family: var(--heading); font-size: 28px; }
+
+/* ── Maturity Ladder ── */
+.ladder { display: flex; flex-direction: column; gap: 0; margin: 24px 0; }
+.ladder-step { display: flex; gap: 0; border: 1px solid var(--border); border-bottom: none; }
+.ladder-step:last-child { border-bottom: 1px solid var(--border); }
+.ladder-level { width: 80px; padding: 14px; text-align: center; font-family: var(--heading); font-size: 22px; font-weight: 700; border-right: 1px solid var(--border); flex-shrink: 0; }
+.ladder-name { flex: 1; padding: 14px 16px; font-size: 17px; font-weight: 600; }
+.ladder-desc { flex: 2; padding: 14px 16px; font-size: 15px; color: var(--slate); }
+.ladder-step.current { background: var(--black); color: var(--white); border-color: var(--black); }
+.ladder-step.current .ladder-desc { color: rgba(255,255,255,0.6); }
+
+/* ── Roadmap ── */
+.phase-block { border: 2px solid var(--border); margin: 16px 0; }
+.phase-header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.phase-tag { padding: 4px 12px; font-family: var(--heading); font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; background: var(--black); color: var(--white); }
+.phase-title { font-family: var(--heading); font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.phase-body { padding: 16px 20px; }
+.action-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.action-item:last-child { border-bottom: none; }
+.action-num { width: 28px; height: 28px; border: 2px solid var(--black); display: flex; align-items: center; justify-content: center; font-family: var(--heading); font-size: 16px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+.action-text { flex: 1; font-size: 17px; line-height: 1.5; }
+.action-impact { font-size: 14px; color: var(--accent); font-weight: 600; margin-top: 2px; }
+
+/* ── Prompt Compare ── */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 2px solid var(--black); margin: 16px 0; }
+.compare-col { padding: 20px; }
+.compare-col:first-child { border-right: 2px solid var(--black); background: var(--bg-muted); }
+.compare-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--slate); margin-bottom: 8px; }
+.compare-label.bad { color: var(--red); }
+.compare-label.good { color: var(--accent); }
+
+/* ── Footer ── */
+.footer { margin-top: 60px; padding-top: 24px; border-top: 3px solid var(--black); font-size: 14px; color: var(--slate); }
+.footer-brand { font-family: var(--heading); font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--black); margin-bottom: 4px; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 24px 20px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .compare { grid-template-columns: 1fr; }
+  .compare-col:first-child { border-right: none; border-bottom: 2px solid var(--black); }
+}
+@media print {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 20px; }
+  h2 { margin-top: 24px; }
+  .scorecard { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ── Sidebar ── -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <h2>Prompt Analysis</h2>
+    <p>Grand Masterplan Review</p>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Report</div>
+    <a href="#overview" class="nav-link active">Overview</a>
+    <a href="#strengths" class="nav-link">Strengths</a>
+    <a href="#gaps" class="nav-link">Critical Gaps</a>
+    <a href="#maturity" class="nav-link">Maturity Model</a>
+    <a href="#comparison" class="nav-link">Comparison</a>
+    <a href="#scorecard" class="nav-link">Scorecard</a>
+    <a href="#roadmap" class="nav-link">Roadmap</a>
+    <a href="#example" class="nav-link">Before / After</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Prompts Analyzed</div>
+    <a href="#gaps" class="nav-link">P1 · Feature Inventory</a>
+    <a href="#gaps" class="nav-link">P2 · Business Rules</a>
+    <a href="#gaps" class="nav-link">P3 · Cross-Platform</a>
+    <a href="#gaps" class="nav-link">P4 · User Flow</a>
+    <a href="#gaps" class="nav-link">P5 · Design System</a>
+    <a href="#gaps" class="nav-link">P6 · Screen Detail</a>
+    <a href="#gaps" class="nav-link">P7 · Master Prompt</a>
+  </div>
+</nav>
+
+<!-- ── Main Content ── -->
+<main class="main">
+
+<!-- ── Header ── -->
+<section id="overview">
+  <span class="tag tag-report">Analysis Report</span>
+  <span class="tag tag-date">25 Mar 2026</span>
+  <h1>Grand Masterplan<br>Prompt System Review</h1>
+  <p class="subtitle">Phân tích sâu bộ 7 prompt cho quy trình BA → Architecture → UX → Execution. Đánh giá gaps, maturity level, và hướng phát triển cho người mới bắt đầu.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val">7</div>
+      <div class="stat-label">Prompts</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">4</div>
+      <div class="stat-label">Phases</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">3</div>
+      <div class="stat-label">AI Tools</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">Lv.2</div>
+      <div class="stat-label">Maturity</div>
+    </div>
+  </div>
+
+  <div class="classification">
+    <div class="cls-dot cls-yellow"></div>
+    Good Foundation — Needs Depth
+  </div>
+
+  <div class="verdict">
+    Bộ prompt này là một <strong>good first attempt</strong> — đi đúng hướng "phân tầng workflow" thay vì dùng 1 mega-prompt. Nhưng đang ở mức <strong>Manual Copy-Paste Pipeline</strong>, thiếu verification, feedback loops, và enforcement. Cấu trúc 4 giai đoạn rất tốt, execution chưa đủ depth.
+  </div>
+</section>
+
+<!-- ── Strengths ── -->
+<section id="strengths">
+  <h2>Điểm Mạnh</h2>
+  <h4>Những gì đã làm đúng</h4>
+
+  <table>
+    <thead>
+      <tr><th>#</th><th>Điểm mạnh</th><th>Tại sao tốt</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-family:var(--heading);font-size:22px;font-weight:700;width:40px;">1</td>
+        <td><strong>4 giai đoạn rõ ràng</strong></td>
+        <td>BA → Architecture → UX Prep → Execution. Đúng tư duy "nghĩ trước, làm sau"</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--heading);font-size:22px;font-weight:700;">2</td>
+        <td><strong>Missing Requirements (P2)</strong></td>
+        <td>Insight quan trọng nhất — buộc AI chủ động tìm lỗ hổng nghiệp vụ thay vì assume</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--heading);font-size:22px;font-weight:700;">3</td>
+        <td><strong>Cross-Platform Matrix (P3)</strong></td>
+        <td>Tư duy hệ thống — đảm bảo data chạy xuyên Mobile → Web → Admin</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--heading);font-size:22px;font-weight:700;">4</td>
+        <td><strong>Context Injection (Master)</strong></td>
+        <td>Đúng pattern: Design System + Business Rules + Screen Detail = output chính xác hơn</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--heading);font-size:22px;font-weight:700;">5</td>
+        <td><strong>Đúng tool cho đúng việc</strong></td>
+        <td>NotebookLM cho doc analysis (có context dự án), ChatGPT/Claude cho reasoning</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ── Critical Gaps ── -->
+<section id="gaps">
+  <h2>Critical Gaps</h2>
+  <h4>7 vấn đề cần giải quyết theo thứ tự ưu tiên</h4>
+
+  <!-- Gap 1 -->
+  <div class="gap-card">
+    <div class="gap-header" onclick="toggleGap(this)">
+      <div class="gap-num">1</div>
+      <div class="gap-title">Không Có Feedback Loop</div>
+      <span class="gap-severity severity-critical">Critical</span>
+      <span class="gap-chevron">▼</span>
+    </div>
+    <div class="gap-body open">
+      <h4>Vấn đề</h4>
+      <p>Pipeline chỉ chạy 1 chiều. Khi Stitch sinh UI sai logic, không có bước nào quay lại sửa Business Rules hoặc Cross-Platform Matrix.</p>
+      <div class="code-block">Current:  Step 1 → Step 2 → Step 3 → Step 4 → Done ❌
+Missing:  Step 4 → Review → Fix Step 2 → Re-run Step 3 → Step 4 ✅</div>
+      <h4>Hậu quả thực tế</h4>
+      <p>Phát hiện lỗi ở Phase 4 (UI sai) mà root cause nằm ở Phase 1 (Business Rules sai). Phải vẽ lại từ đầu thay vì fix đúng chỗ.</p>
+      <div class="why">
+        <div class="why-label">Fix</div>
+        <p>Thêm <strong>Review Gate</strong> sau mỗi phase — "Output này đã đúng chưa? Nếu sai, quay lại phase nào?"</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gap 2 -->
+  <div class="gap-card">
+    <div class="gap-header" onclick="toggleGap(this)">
+      <div class="gap-num">2</div>
+      <div class="gap-title">Token Overflow (Context Tràn)</div>
+      <span class="gap-severity severity-critical">Critical</span>
+      <span class="gap-chevron">▼</span>
+    </div>
+    <div class="gap-body open">
+      <h4>Vấn đề</h4>
+      <p>Master Prompt yêu cầu copy <strong>toàn bộ</strong> 3 file context vào 1 prompt. Với dự án thực tế, tổng = 6K-15K tokens chỉ riêng context.</p>
+      <h4>Hậu quả thực tế</h4>
+      <table>
+        <tr><td>AI bỏ qua hoặc hallucinate phần cuối context</td></tr>
+        <tr><td>Business Rules phức tạp bị "quên" khi AI focus sinh UI</td></tr>
+        <tr><td>Stitch/v0 có context window nhỏ hơn ChatGPT → càng tệ hơn</td></tr>
+      </table>
+      <div class="why">
+        <div class="why-label">Fix</div>
+        <p>Chỉ trích xuất <strong>phần liên quan</strong> cho màn hình đang vẽ. Prompt 6 đã làm đúng (chẻ nhỏ), nhưng Master Prompt lại quay về copy tất cả.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gap 3 -->
+  <div class="gap-card">
+    <div class="gap-header" onclick="toggleGap(this)">
+      <div class="gap-num">3</div>
+      <div class="gap-title">Không Có Verification Step</div>
+      <span class="gap-severity severity-critical">Critical</span>
+      <span class="gap-chevron">▼</span>
+    </div>
+    <div class="gap-body">
+      <h4>Vấn đề</h4>
+      <p>Sinh UI → Done. Không ai check Acceptance Criteria pass chưa, Design System đúng chưa, Edge cases có hiển thị không.</p>
+      <h4>Thiếu hoàn toàn</h4>
+      <table>
+        <tr><td>❌ Acceptance Criteria có pass không?</td></tr>
+        <tr><td>❌ Design System tokens có được dùng đúng không?</td></tr>
+        <tr><td>❌ Business Rules có được implement đúng không?</td></tr>
+        <tr><td>❌ Edge cases / error states có hiển thị không?</td></tr>
+      </table>
+      <div class="why">
+        <div class="why-label">Fix</div>
+        <p>Thêm <strong>Prompt 8 — Verification Prompt</strong>: "Review UI code. Kiểm tra từng AC. Đánh dấu PASS/FAIL. Liệt kê Business Rules bị thiếu."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gap 4 -->
+  <div class="gap-card">
+    <div class="gap-header" onclick="toggleGap(this)">
+      <div class="gap-num">4</div>
+      <div class="gap-title">Design System Quá Abstract</div>
+      <span class="gap-severity severity-high">High</span>
+      <span class="gap-chevron">▼</span>
+    </div>
+    <div class="gap-body">
+      <h4>Vấn đề</h4>
+      <p>Prompt 5 chỉ "định nghĩa Design System bằng text" nhưng thiếu giá trị cụ thể. AI generator cần <strong>specific values</strong>.</p>
+      <div class="compare">
+        <div class="compare-col">
+          <div class="compare-label bad">❌ Có nhưng thiếu</div>
+          <p style="font-size:16px;">"Color-Primary" token name<br>"Spacing-8px"<br>"Hover state" description<br>Layout structure</p>
+        </div>
+        <div class="compare-col">
+          <div class="compare-label good">✅ Cần thêm</div>
+          <p style="font-size:16px;">Giá trị thực: <code>#2563EB</code><br>Full scale: 4, 8, 12, 16, 24, 32, 48px<br>Code snippet cho hover<br>Responsive breakpoints</p>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-label">Fix</div>
+        <div class="code-block">/* Thay vì abstract "Color-Primary" */
+--color-primary: oklch(0.65 0.24 264);
+--spacing-unit: 8px;
+--radius-md: 12px;
+--transition-base: 150ms ease;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gap 5 -->
+  <div class="gap-card">
+    <div class="gap-header" onclick="toggleGap(this)">
+      <div class="gap-num">5</div>
+      <div class="gap-title">Thiếu State Management</div>
+      <span class="gap-severity severity-high">High</span>
+      <span class="gap-chevron">▼</span>
+    </div>
+    <div class="gap-body">
+      <h4>Vấn đề</h4>
+      <p>Mỗi prompt chạy trong session riêng. Kết quả lưu <code>.txt</code>, rồi copy-paste vào prompt sau.</p>
+      <table>
+        <thead><tr><th>Issue</th><th>Hậu quả</th></tr></thead>
+        <tbody>
+          <tr><td>Manual copy-paste 3-4 file</td><td>Dễ sai, dễ thiếu, tốn thời gian</td></tr>
+          <tr><td>No versioning</td><td>Sửa file 2 → file 3,4,5 không cập nhật</td></tr>
+          <tr><td>No traceability</td><td>Không biết quyết định nào dẫn đến UI nào</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Gap 6 -->
+  <div class="gap-card">
+    <div class="gap-header" onclick="toggleGap(this)">
+      <div class="gap-num">6</div>
+      <div class="gap-title">Persona Quá Nông</div>
+      <span class="gap-severity severity-medium">Medium</span>
+      <span class="gap-chevron">▼</span>
+    </div>
+    <div class="gap-body">
+      <h4>Vấn đề</h4>
+      <p>"Đóng vai trò là X" là Level 1 của prompt engineering. Thiếu constraints, anti-patterns, và verification criteria.</p>
+      <table>
+        <thead><tr><th>Level</th><th>Pattern</th><th>Ví dụ</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong> ← Hiện tại</td>
+            <td>"Đóng vai X"</td>
+            <td>"Đóng vai Product Owner"</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td>Role + Constraints</td>
+            <td>"PO. Max 7 Must-have. Phải giải thích reasoning."</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td>Role + Anti-patterns</td>
+            <td>"PO. KHÔNG ĐƯỢC gom tất cả vào Must-have."</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong> ← Target</td>
+            <td>System + Guardrails</td>
+            <td>System prompt + Auto-check + Confidence scoring</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Gap 7 -->
+  <div class="gap-card">
+    <div class="gap-header" onclick="toggleGap(this)">
+      <div class="gap-num">7</div>
+      <div class="gap-title">Không Có Iteration Strategy</div>
+      <span class="gap-severity severity-medium">Medium</span>
+      <span class="gap-chevron">▼</span>
+    </div>
+    <div class="gap-body">
+      <h4>Vấn đề</h4>
+      <p>UI không bao giờ perfect lần đầu. Cần 2-3 iteration. Nhưng pipeline hiện tại chỉ vẽ 1 lần.</p>
+      <table>
+        <tr><td>❌ Sau khi Stitch sinh UI, làm gì tiếp?</td></tr>
+        <tr><td>❌ Feedback từ stakeholder đưa vào đâu?</td></tr>
+        <tr><td>❌ Merge feedback mà không phá Design System?</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── Maturity Model ── -->
+<section id="maturity">
+  <h2>Maturity Model</h2>
+  <h4>Lâm đang ở đâu trên thang trưởng thành?</h4>
+
+  <div class="ladder">
+    <div class="ladder-step">
+      <div class="ladder-level">Lv.5</div>
+      <div class="ladder-name">Self-Healing Pipeline</div>
+      <div class="ladder-desc">Auto-verify, auto-fix, auto-iterate. CI/CD cho prompt.</div>
+    </div>
+    <div class="ladder-step">
+      <div class="ladder-level">Lv.4</div>
+      <div class="ladder-name">Agent System</div>
+      <div class="ladder-desc">Auto-routing, guardrails, anti-patterns, confidence scoring. (EaseStart)</div>
+    </div>
+    <div class="ladder-step">
+      <div class="ladder-level">Lv.3</div>
+      <div class="ladder-name">Context-Aware System</div>
+      <div class="ladder-desc">Design System + Business Rules injected có chọn lọc, có verification.</div>
+    </div>
+    <div class="ladder-step current">
+      <div class="ladder-level">Lv.2</div>
+      <div class="ladder-name">Multi-Prompt Pipeline ← BẠN Ở ĐÂY</div>
+      <div class="ladder-desc">Nhiều prompt nối tiếp, manual copy-paste, không verification.</div>
+    </div>
+    <div class="ladder-step">
+      <div class="ladder-level">Lv.1</div>
+      <div class="ladder-name">Single Prompt</div>
+      <div class="ladder-desc">"Vẽ cho tôi trang login" — một prompt duy nhất.</div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <strong>Nhận xét:</strong> Lâm đã vượt Level 1 (không prompt đơn lẻ nữa). Đang chạm ceiling của Level 2 vì thiếu: verification, feedback loops, enforcement, và automation.
+  </div>
+</section>
+
+<!-- ── Comparison ── -->
+<section id="comparison">
+  <h2>So sánh hệ thống</h2>
+  <h4>Grand Masterplan vs EaseStart Agent System</h4>
+
+  <table>
+    <thead>
+      <tr><th>Aspect</th><th>Grand Masterplan (Lâm)</th><th>EaseStart</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Context passing</strong></td>
+        <td>Manual copy-paste <code>.txt</code></td>
+        <td>Auto skill-loading từ CSV + stage detection</td>
+      </tr>
+      <tr>
+        <td><strong>Versioning</strong></td>
+        <td>Overwrite file</td>
+        <td>Git + CHANGELOG</td>
+      </tr>
+      <tr>
+        <td><strong>Traceability</strong></td>
+        <td>Không có</td>
+        <td>Citation system + BM25 score</td>
+      </tr>
+      <tr>
+        <td><strong>Rule enforcement</strong></td>
+        <td>Text instructions</td>
+        <td>Guardrails engine (BLOCK/WARN/PASS)</td>
+      </tr>
+      <tr>
+        <td><strong>Quality check</strong></td>
+        <td>Không có</td>
+        <td>Confidence protocol (HIGH/MED/LOW)</td>
+      </tr>
+      <tr>
+        <td><strong>Anti-patterns</strong></td>
+        <td>Không có</td>
+        <td>108 anti-patterns across 14 agents</td>
+      </tr>
+      <tr>
+        <td><strong>Scalability</strong></td>
+        <td>5-10 screens OK, 30+ sẽ gãy</td>
+        <td>7 stages × 14 agents × 31 domains</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="why">
+    <div class="why-label">Key Insight</div>
+    <p>Grand Masterplan là <strong>quy trình</strong>. EaseStart là <strong>hệ thống</strong>. Quy trình phụ thuộc vào người thực hiện, hệ thống enforce luật tự động. Mục tiêu dài hạn: biến quy trình thành hệ thống.</p>
+  </div>
+</section>
+
+<!-- ── Scorecard ── -->
+<section id="scorecard">
+  <h2>Scorecard</h2>
+
+  <div class="scorecard">
+    <div class="scorecard-title">Đánh giá tổng thể</div>
+
+    <div class="score-row">
+      <div class="score-label">Structure</div>
+      <div class="score-track"><div class="score-fill" style="width: 80%; background: var(--accent);"></div></div>
+      <div class="score-val">4 / 5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">Prompt Quality</div>
+      <div class="score-track"><div class="score-fill" style="width: 40%; background: var(--orange);"></div></div>
+      <div class="score-val">2 / 5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">Context Mgmt</div>
+      <div class="score-track"><div class="score-fill" style="width: 40%; background: var(--orange);"></div></div>
+      <div class="score-val">2 / 5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">Verification</div>
+      <div class="score-track"><div class="score-fill" style="width: 20%; background: var(--red);"></div></div>
+      <div class="score-val">1 / 5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">Iteration</div>
+      <div class="score-track"><div class="score-fill" style="width: 20%; background: var(--red);"></div></div>
+      <div class="score-val">1 / 5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">Scalability</div>
+      <div class="score-track"><div class="score-fill" style="width: 40%; background: var(--orange);"></div></div>
+      <div class="score-val">2 / 5</div>
+    </div>
+
+    <div class="score-total">
+      <div class="score-label">Overall</div>
+      <div class="score-track"><div class="score-fill" style="width: 40%; background: var(--black);"></div></div>
+      <div class="score-val">12 / 30</div>
+    </div>
+    <p style="font-size: 16px; color: var(--slate); margin-top: 8px;">Good foundation. Cần verification + anti-patterns + automation để level up.</p>
+  </div>
+</section>
+
+<!-- ── Roadmap ── -->
+<section id="roadmap">
+  <h2>Roadmap</h2>
+  <h4>3 phase phát triển từ fundamental lên</h4>
+
+  <!-- Phase A -->
+  <div class="phase-block">
+    <div class="phase-header">
+      <span class="phase-tag">A</span>
+      <span class="phase-title">Quick Wins — Tuần 1-2</span>
+    </div>
+    <div class="phase-body">
+      <div class="action-item">
+        <div class="action-num">1</div>
+        <div class="action-text">
+          <strong>Thêm anti-patterns vào mỗi prompt</strong>
+          <div class="action-impact">→ Giảm 50% output sai</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">2</div>
+        <div class="action-text">
+          <strong>Thêm Verification Prompt (Prompt 8)</strong>
+          <div class="action-impact">→ Bắt lỗi trước khi commit</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">3</div>
+        <div class="action-text">
+          <strong>Design System dùng concrete values</strong>
+          <div class="action-impact">→ UI consistent giữa các screen</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">4</div>
+        <div class="action-text">
+          <strong>Chẻ nhỏ Master Prompt — 1 screen = 1 context set</strong>
+          <div class="action-impact">→ Tránh token overflow</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase B -->
+  <div class="phase-block">
+    <div class="phase-header">
+      <span class="phase-tag">B</span>
+      <span class="phase-title">Structure — Tuần 3-4</span>
+    </div>
+    <div class="phase-body">
+      <div class="action-item">
+        <div class="action-num">5</div>
+        <div class="action-text">
+          <strong>Tạo template folder structure cho mỗi dự án</strong>
+          <div class="action-impact">→ Standardize workflow</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">6</div>
+        <div class="action-text">
+          <strong>Thêm Review Gate checklist giữa các phase</strong>
+          <div class="action-impact">→ Quality control</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">7</div>
+        <div class="action-text">
+          <strong>Dùng Markdown thay .txt (table, heading, code block)</strong>
+          <div class="action-impact">→ Readability + structure tốt hơn</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">8</div>
+        <div class="action-text">
+          <strong>Version control output files (Git)</strong>
+          <div class="action-impact">→ Traceability + rollback</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase C -->
+  <div class="phase-block">
+    <div class="phase-header">
+      <span class="phase-tag">C</span>
+      <span class="phase-title">Automation — Tháng 2-3</span>
+    </div>
+    <div class="phase-body">
+      <div class="action-item">
+        <div class="action-num">9</div>
+        <div class="action-text">
+          <strong>Prompt chain tự động (không copy-paste)</strong>
+          <div class="action-impact">→ Giảm 80% manual labor</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">10</div>
+        <div class="action-text">
+          <strong>Xây guardrails — rules AI phải auto-check</strong>
+          <div class="action-impact">→ Enforcement thay vì instruction</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">11</div>
+        <div class="action-text">
+          <strong>Confidence scoring cho output</strong>
+          <div class="action-impact">→ Know when to trust AI</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">12</div>
+        <div class="action-text">
+          <strong>Tích hợp EaseStart methodology</strong>
+          <div class="action-impact">→ Level 4 maturity</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Before / After ── -->
+<section id="example">
+  <h2>Before / After</h2>
+  <h4>Ví dụ cải tiến cụ thể — Prompt 1 (Feature Inventory)</h4>
+
+  <div class="compare">
+    <div class="compare-col">
+      <div class="compare-label bad">❌ Before (hiện tại)</div>
+      <div class="code-block" style="font-size:13px;">"Đóng vai trò là một Product Owner.
+Dựa trên toàn bộ tài liệu của dự án
+này, hãy trích xuất một Danh sách
+Tính năng (Feature Inventory)..."
+
+→ Không constraints
+→ Không anti-patterns
+→ Không self-check
+→ Persona nông</div>
+    </div>
+    <div class="compare-col">
+      <div class="compare-label good">✅ After (cải tiến)</div>
+      <div class="code-block" style="font-size:13px;"># ROLE
+Senior PO, 10 năm SaaS B2B.
+
+# CONSTRAINTS
+- Max 7 Must-Have (buộc prioritize)
+- Mỗi feature PHẢI có reasoning
+- Ghi rõ: platform, dependency, size
+
+# ANTI-PATTERNS
+❌ Gom >7 features vào Must-Have
+❌ Phân loại mà không nêu reasoning
+❌ Bỏ sót feature trong tài liệu
+❌ Tạo feature mới không có trong doc
+
+# SELF-CHECK
+1. Tổng Must-Have ≤ 7?
+2. Mỗi feature có Reasoning?
+3. Feature nào bị bỏ sót?</div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <strong>Key takeaway:</strong> Prompt tốt = Role + Constraints + Anti-patterns + Output Format + Self-check. Thiếu bất kỳ thành phần nào, AI sẽ tự biên tự diễn.
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<div class="footer">
+  <div class="footer-brand">EaseStart Intelligence</div>
+  <p>Generated 25 Mar 2026 · Grand Masterplan Prompt System Analysis · For Lâm</p>
+</div>
+
+</main>
+</div>
+
+<script>
+function toggleGap(header) {
+  const body = header.nextElementSibling;
+  header.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+// Smooth scroll for nav
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', function(e) {
+    const href = this.getAttribute('href');
+    if (href && href.startsWith('#')) {
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      this.classList.add('active');
+    }
+  });
+});
+
+// Active nav on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 100;
+    if (window.scrollY >= top) current = section.getAttribute('id');
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+  });
+});
+
+// Score bar animation on load
+window.addEventListener('load', () => {
+  document.querySelectorAll('.score-fill').forEach(fill => {
+    const width = fill.style.width;
+    fill.style.width = '0%';
+    setTimeout(() => { fill.style.width = width; }, 300);
+  });
+});
+</script>
+
+</body>
+</html>
